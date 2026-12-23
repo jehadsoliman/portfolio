@@ -245,58 +245,84 @@ a { color: inherit; }
 
 .cluster {
   position: relative;
+  --cf-c: 0.78;
   margin: 26px auto 0;
   max-width: 760px;
 }
 
-.cluster-main {
+/* cover-flow: six project covers on one stage, the middle one largest */
+.cf-stage {
   position: relative;
-  z-index: 3;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cf-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-card);
   overflow: hidden;
-  box-shadow: var(--shadow);
   background: var(--wine-700);
-}
-
-.cluster-main img { width: 100%; }
-
-.cluster-card {
-  position: absolute;
-  top: 38%;
-  width: 32%;
-  margin: 0;
-  z-index: 2;
-  border-radius: 18px;
-  overflow: hidden;
   box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.8);
-  background: var(--wine-700);
-  animation: floaty 7s ease-in-out infinite;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate3d(-62%, 15%, 0) scale(0.3);
+  transition: transform 0.75s var(--ease), opacity 0.55s var(--ease), box-shadow 0.55s var(--ease);
 }
 
-.cluster-card img { width: 100%; }
+.cf-slide img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 
-.cluster-card--l { left: -16%; --rot: -8deg; transform: rotate(-8deg); animation-delay: -1.2s; }
-.cluster-card--r { right: -16%; --rot: 7deg; transform: rotate(7deg); animation-delay: -3.4s; }
+.cf-slide:focus-visible { outline: 2px solid var(--cream); outline-offset: 6px; }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(var(--rot)); }
-  50% { transform: translateY(-11px) rotate(var(--rot)); }
+.cf-slide[data-pos="0"] {
+  z-index: 30;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(var(--cf-c));
+  box-shadow: var(--shadow);
 }
+
+.cf-slide[data-pos="-1"],
+.cf-slide[data-pos="1"] {
+  z-index: 20;
+  opacity: 0.95;
+  pointer-events: auto;
+}
+
+.cf-slide[data-pos="-1"] { transform: translate3d(-38%, 8%, 0) rotate(-7deg) scale(0.45); }
+.cf-slide[data-pos="1"] { transform: translate3d(38%, 8%, 0) rotate(7deg) scale(0.45); }
+
+.cf-slide[data-pos="2"],
+.cf-slide[data-pos="3"] { transform: translate3d(62%, 15%, 0) scale(0.3); }
 
 .tag {
   position: absolute;
+  z-index: 40;
+  pointer-events: none;
   left: 50%;
-  bottom: 16px;
+  bottom: calc((1 - var(--cf-c)) * 50% + 14px);
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 16px;
+  padding: 10px 14px;
   border-radius: 14px;
   background: var(--cream);
   color: var(--wine-800);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -379,10 +405,12 @@ h1 {
 
 @media (min-width: 780px) {
   .hero { padding-top: 56px; }
-  .cluster { margin-top: 40px; }
-  .cluster-card { width: 30%; border-radius: 22px; z-index: 4; }
-  .cluster-card--l { left: -19%; }
-  .cluster-card--r { right: -19%; }
+  .cluster { --cf-c: 1; margin-top: 40px; }
+  .cf-stage { aspect-ratio: 3 / 2; }
+  .cf-slide[data-pos="-1"] { transform: translate3d(-48%, 9%, 0) rotate(-8deg) scale(0.4); }
+  .cf-slide[data-pos="1"] { transform: translate3d(48%, 9%, 0) rotate(7deg) scale(0.4); }
+  .cf-slide[data-pos="2"],
+  .cf-slide[data-pos="3"] { transform: translate3d(70%, 15%, 0) scale(0.3); }
   .lead { font-size: 17px; margin-top: 18px; }
   .tag { font-size: 10.5px; padding: 13px 18px; }
 }
@@ -419,98 +447,7 @@ h1 {
   .section { padding-top: 72px; }
 }
 
-/* ---------- gallery: the moving row of project covers ---------- */
-
 .section--work { padding-bottom: 0; }
-
-.marquee {
-  position: relative;
-  overflow: hidden;
-  margin: 10px 0 0;
-  padding: 2px 0 4px;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: drift 58s linear infinite;
-  will-change: transform;
-}
-
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track,
-body.is-locked .marquee-track { animation-play-state: paused; }
-
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-33.3333%, 0, 0); }
-}
-
-.tile {
-  flex: none;
-  width: clamp(196px, 60vw, 288px);
-  margin-right: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.tile-shot {
-  position: relative;
-  display: block;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background: var(--wine-700);
-  box-shadow: 0 26px 54px -30px rgba(0, 0, 0, 0.9);
-}
-
-.tile img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  transition: transform 0.7s var(--ease);
-}
-
-.tile:hover img,
-.tile:focus-visible img { transform: scale(1.045); }
-
-.tile:focus-visible { outline: 2px solid var(--cream); outline-offset: 5px; border-radius: var(--radius-card); }
-
-.tile-go {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(36, 6, 11, 0.5);
-  border: 1px solid rgba(246, 239, 227, 0.4);
-  color: var(--cream);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.tile-go svg { width: 15px; height: 15px; }
-
-.tile-cap {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  padding: 11px 3px 0;
-  font-size: 13.5px;
-  color: var(--cream);
-}
-
-.tile-num { font-size: 10px; letter-spacing: 0.16em; color: var(--cream-45); }
 
 .chips {
   display: flex;
@@ -531,11 +468,6 @@ body.is-locked .marquee-track { animation-play-state: paused; }
   text-transform: uppercase;
   color: var(--cream-65);
   white-space: nowrap;
-}
-
-@media (min-width: 780px) {
-  .tile { margin-right: 18px; }
-  .tile-cap { font-size: 14.5px; }
 }
 
 /* ---------- software band ---------- */
@@ -752,11 +684,7 @@ body.is-locked .marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .reveal, .js .hero-fade { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
-  .cluster-card { animation: none !important; }
-  .marquee { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
-  .marquee::-webkit-scrollbar { display: none; }
-  .marquee-track { animation: none !important; transform: none !important; }
-  .tile[aria-hidden="true"] { display: none; }
+  .cf-slide { transition: none !important; }
   .band { overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .band-track { animation: none !important; transform: none !important; width: auto; flex-wrap: wrap; justify-content: center; gap: 18px 0; padding: 0 var(--pad); }
   .sw[aria-hidden="true"] { display: none; }
@@ -930,8 +858,6 @@ html:not(.js) .viewer-panel { height: auto; max-height: none; box-shadow: none; 
 html:not(.js) .viewer-bar { display: none; }
 html:not(.js) .viewer-scroll { overflow: visible; padding: 0; }
 html:not(.js) .pj { display: block; margin-bottom: 48px; }
-html:not(.js) .marquee { overflow-x: auto; }
-html:not(.js) .marquee-track { animation: none; }
 
 </style>
 <script>document.documentElement.classList.add('js');</script>
@@ -959,19 +885,44 @@ html:not(.js) .marquee-track { animation: none; }
       <div class="wrap">
         <p class="pill hero-fade">Interior design · 3D visualisation</p>
 
-        <div class="cluster">
-          <figure class="cluster-card cluster-card--l hero-fade hero-fade--2">
-            <img src="assets/img/hero-a-1400.webp" srcset="assets/img/hero-a-800.webp 800w, assets/img/hero-a-1400.webp 1400w" sizes="(min-width: 780px) 240px, 34vw" width="420" height="420" alt="Rattan wall pieces and a stone counter in the master suite" decoding="async">
-          </figure>
-          <figure class="cluster-card cluster-card--r hero-fade hero-fade--3">
-            <img src="assets/img/hero-b-1400.webp" srcset="assets/img/hero-b-800.webp 800w, assets/img/hero-b-1400.webp 1400w" sizes="(min-width: 780px) 240px, 34vw" width="420" height="420" alt="Sculptural ceiling under the exhibition canopy" decoding="async">
-          </figure>
-          <figure class="cluster-main hero-fade hero-fade--2">
-            <img src="assets/img/hero-1400.webp" srcset="assets/img/hero-800.webp 800w, assets/img/hero-1400.webp 1400w" sizes="(min-width: 780px) 760px, 92vw" width="1400" height="933" alt="Desk and chair in the kids&#x27; room, sunlight across the floor" fetchpriority="high" decoding="async">
-            <figcaption class="tag"><span class="dot"></span>Available for full-time roles</figcaption>
-          </figure>
+        <div class="cluster hero-fade hero-fade--2" data-cf>
+          <div class="cf-stage" data-cf-stage>
+            <button class="cf-slide" type="button" data-project="kids" data-pos="0" aria-label="Open Kids' Room">
+              <img src="assets/img/kids-cover-800.webp" width="800" height="626" alt="Kids&#x27; room seen from the doorway: window, round rug and shelving" loading="eager" decoding="async">
+            </button>
+            <button class="cf-slide" type="button" data-project="master" data-pos="1" aria-label="Open Master Suite">
+              <picture>
+                <source media="(min-width: 780px)" srcset="assets/img/master-cover-800.webp 800w, assets/img/master-cover-1400.webp 1400w" sizes="760px">
+                <img src="assets/img/master-cover-800.webp" width="800" height="800" alt="Master suite: bed under the vaulted timber roof" loading="eager" decoding="async">
+              </picture>
+            </button>
+            <button class="cf-slide" type="button" data-project="exhibition" data-pos="2" aria-label="Open Exhibition Design" tabindex="-1" aria-hidden="true">
+              <picture>
+                <source media="(min-width: 780px)" srcset="assets/img/exhibition-cover-800.webp 800w, assets/img/exhibition-cover-1600.webp 1600w" sizes="760px">
+                <img src="assets/img/exhibition-cover-800.webp" width="800" height="800" alt="Exhibition stand with the illuminated canopy and visitors" loading="lazy" decoding="async">
+              </picture>
+            </button>
+            <button class="cf-slide" type="button" data-project="samsung" data-pos="3" aria-label="Open Samsung Exhibition" tabindex="-1" aria-hidden="true">
+              <picture>
+                <source media="(min-width: 780px)" srcset="assets/img/samsung-cover-800.webp 800w, assets/img/samsung-cover-1600.webp 1600w" sizes="760px">
+                <img src="assets/img/samsung-cover-800.webp" width="800" height="666" alt="Samsung booth front view with the circular screen drum" loading="lazy" decoding="async">
+              </picture>
+            </button>
+            <button class="cf-slide" type="button" data-project="lobby" data-pos="-2" aria-label="Open Luxury Hotel Lobby" tabindex="-1" aria-hidden="true">
+              <picture>
+                <source media="(min-width: 780px)" srcset="assets/img/lobby-cover-800.webp 800w, assets/img/lobby-cover-1600.webp 1600w" sizes="760px">
+                <img src="assets/img/lobby-cover-800.webp" width="800" height="572" alt="Hotel lobby with green marble columns, round seating and the ceiling inlay" loading="lazy" decoding="async">
+              </picture>
+            </button>
+            <button class="cf-slide" type="button" data-project="bathroom" data-pos="-1" aria-label="Open Bathroom Design">
+              <picture>
+                <source media="(min-width: 780px)" srcset="assets/img/bathroom-cover-800.webp 800w, assets/img/bathroom-cover-1600.webp 1600w" sizes="760px">
+                <img src="assets/img/bathroom-cover-800.webp" width="800" height="1000" alt="Bathroom with the crystal chandelier, stone ledge and a figure passing" loading="eager" decoding="async">
+              </picture>
+            </button>
+          </div>
+          <p class="tag"><span class="dot"></span>Available for full-time roles</p>
         </div>
-
         <h1 class="hero-fade hero-fade--3">Jehad Soliman</h1>
         <p class="role hero-fade hero-fade--4">Interior designer and 3D visualiser</p>
         <p class="lead hero-fade hero-fade--4">I design interiors and build them in 3ds Max and Corona
@@ -993,82 +944,6 @@ html:not(.js) .marquee-track { animation: none; }
         <p class="section-note">Six projects: residential interiors, exhibition stands and hospitality.
           All designed and visualised by me in 3ds Max and Corona Renderer. Where a project uses
           AI-assisted images, it says so.</p>
-      </div>
-      <div class="marquee" data-marquee>
-        <div class="marquee-track">
-          <button class="tile" type="button" data-project="kids" aria-label="Open Kids&#x27; Room">
-            <span class="tile-shot"><img src="assets/img/kids-cover-800.webp" width="800" height="626" alt="Kids&#x27; room seen from the doorway: window, round rug and shelving" loading="eager" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">01</span><span class="tile-name">Kids' Room</span></span>
-          </button>
-          <button class="tile" type="button" data-project="master" aria-label="Open Master Suite">
-            <span class="tile-shot"><img src="assets/img/master-cover-800.webp" width="800" height="800" alt="Master suite: bed under the vaulted timber roof" loading="eager" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">02</span><span class="tile-name">Master Suite</span></span>
-          </button>
-          <button class="tile" type="button" data-project="exhibition" aria-label="Open Exhibition Design">
-            <span class="tile-shot"><img src="assets/img/exhibition-cover-800.webp" width="800" height="800" alt="Exhibition stand with the illuminated canopy and visitors" loading="eager" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">03</span><span class="tile-name">Exhibition Design</span></span>
-          </button>
-          <button class="tile" type="button" data-project="samsung" aria-label="Open Samsung Exhibition">
-            <span class="tile-shot"><img src="assets/img/samsung-cover-800.webp" width="800" height="666" alt="Samsung booth front view with the circular screen drum" loading="eager" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">04</span><span class="tile-name">Samsung Exhibition</span></span>
-          </button>
-          <button class="tile" type="button" data-project="lobby" aria-label="Open Luxury Hotel Lobby">
-            <span class="tile-shot"><img src="assets/img/lobby-cover-800.webp" width="800" height="572" alt="Hotel lobby with green marble columns, round seating and the ceiling inlay" loading="eager" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">05</span><span class="tile-name">Luxury Hotel Lobby</span></span>
-          </button>
-          <button class="tile" type="button" data-project="bathroom" aria-label="Open Bathroom Design">
-            <span class="tile-shot"><img src="assets/img/bathroom-cover-800.webp" width="800" height="1000" alt="Bathroom with the crystal chandelier, stone ledge and a figure passing" loading="eager" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">06</span><span class="tile-name">Bathroom Design</span></span>
-          </button>
-          <button class="tile" type="button" data-project="kids" aria-label="Open Kids&#x27; Room" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/kids-cover-800.webp" width="800" height="626" alt="Kids&#x27; room seen from the doorway: window, round rug and shelving" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">01</span><span class="tile-name">Kids' Room</span></span>
-          </button>
-          <button class="tile" type="button" data-project="master" aria-label="Open Master Suite" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/master-cover-800.webp" width="800" height="800" alt="Master suite: bed under the vaulted timber roof" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">02</span><span class="tile-name">Master Suite</span></span>
-          </button>
-          <button class="tile" type="button" data-project="exhibition" aria-label="Open Exhibition Design" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/exhibition-cover-800.webp" width="800" height="800" alt="Exhibition stand with the illuminated canopy and visitors" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">03</span><span class="tile-name">Exhibition Design</span></span>
-          </button>
-          <button class="tile" type="button" data-project="samsung" aria-label="Open Samsung Exhibition" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/samsung-cover-800.webp" width="800" height="666" alt="Samsung booth front view with the circular screen drum" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">04</span><span class="tile-name">Samsung Exhibition</span></span>
-          </button>
-          <button class="tile" type="button" data-project="lobby" aria-label="Open Luxury Hotel Lobby" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/lobby-cover-800.webp" width="800" height="572" alt="Hotel lobby with green marble columns, round seating and the ceiling inlay" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">05</span><span class="tile-name">Luxury Hotel Lobby</span></span>
-          </button>
-          <button class="tile" type="button" data-project="bathroom" aria-label="Open Bathroom Design" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/bathroom-cover-800.webp" width="800" height="1000" alt="Bathroom with the crystal chandelier, stone ledge and a figure passing" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">06</span><span class="tile-name">Bathroom Design</span></span>
-          </button>
-          <button class="tile" type="button" data-project="kids" aria-label="Open Kids&#x27; Room" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/kids-cover-800.webp" width="800" height="626" alt="Kids&#x27; room seen from the doorway: window, round rug and shelving" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">01</span><span class="tile-name">Kids' Room</span></span>
-          </button>
-          <button class="tile" type="button" data-project="master" aria-label="Open Master Suite" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/master-cover-800.webp" width="800" height="800" alt="Master suite: bed under the vaulted timber roof" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">02</span><span class="tile-name">Master Suite</span></span>
-          </button>
-          <button class="tile" type="button" data-project="exhibition" aria-label="Open Exhibition Design" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/exhibition-cover-800.webp" width="800" height="800" alt="Exhibition stand with the illuminated canopy and visitors" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">03</span><span class="tile-name">Exhibition Design</span></span>
-          </button>
-          <button class="tile" type="button" data-project="samsung" aria-label="Open Samsung Exhibition" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/samsung-cover-800.webp" width="800" height="666" alt="Samsung booth front view with the circular screen drum" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">04</span><span class="tile-name">Samsung Exhibition</span></span>
-          </button>
-          <button class="tile" type="button" data-project="lobby" aria-label="Open Luxury Hotel Lobby" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/lobby-cover-800.webp" width="800" height="572" alt="Hotel lobby with green marble columns, round seating and the ceiling inlay" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">05</span><span class="tile-name">Luxury Hotel Lobby</span></span>
-          </button>
-          <button class="tile" type="button" data-project="bathroom" aria-label="Open Bathroom Design" aria-hidden="true" tabindex="-1">
-            <span class="tile-shot"><img src="assets/img/bathroom-cover-800.webp" width="800" height="1000" alt="Bathroom with the crystal chandelier, stone ledge and a figure passing" loading="lazy" decoding="async"><span class="tile-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
-            <span class="tile-cap"><span class="tile-num">06</span><span class="tile-name">Bathroom Design</span></span>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -1312,9 +1187,99 @@ html:not(.js) .marquee-track { animation: none; }
     if (history.replaceState) { try { history.replaceState(null, '', location.pathname + location.search + '#work'); } catch (e) {} }
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (t) {
-    t.addEventListener('click', function () { open(t.getAttribute('data-project')); });
-  });
+  /* hero cover-flow carousel */
+  var cf = document.querySelector('[data-cf]');
+  if (cf) {
+    var cfStage = cf.querySelector('[data-cf-stage]');
+    var cfSlides = Array.prototype.slice.call(cf.querySelectorAll('.cf-slide'));
+    var cfTotal = cfSlides.length;
+    var cfAt = 0, cfTimer = null, cfHover = false, cfDrag = false, cfInView = true;
+    var cfSuppress = false, cfDown = false, cfStartX = 0, cfStartY = 0;
+    var cfMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var cfCanHover = window.matchMedia ? window.matchMedia('(hover: hover)').matches : true;
+
+    function cfPlace() {
+      for (var i = 0; i < cfTotal; i++) {
+        var d = (i - cfAt + cfTotal) % cfTotal;
+        if (d > cfTotal / 2) { d -= cfTotal; }
+        var near = Math.abs(d) < 2;
+        cfSlides[i].setAttribute('data-pos', String(d));
+        cfSlides[i].setAttribute('aria-hidden', near ? 'false' : 'true');
+        cfSlides[i].tabIndex = near ? 0 : -1;
+      }
+    }
+
+    function cfArm() {
+      if (cfTimer) { clearInterval(cfTimer); cfTimer = null; }
+      if (!cfTotal || (cfMq && cfMq.matches)) return;
+      if (cfHover || cfDrag || !cfInView || document.hidden) return;
+      cfTimer = setInterval(function () {
+        if (document.body.classList.contains('is-locked')) return;
+        cfAt = (cfAt + 1) % cfTotal;
+        cfPlace();
+      }, 5000);
+    }
+
+    function cfGo(i) {
+      cfAt = ((i % cfTotal) + cfTotal) % cfTotal;
+      cfPlace();
+      cfArm();
+    }
+
+    Array.prototype.forEach.call(cfSlides, function (s, i) {
+      s.addEventListener('click', function () {
+        if (cfSuppress) { cfSuppress = false; return; }
+        if (i === cfAt) { open(s.getAttribute('data-project')); }
+        else { cfGo(i); }
+      });
+      s.addEventListener('focus', function () {
+        if (cfDown || i === cfAt) return;
+        cfGo(i);
+      });
+    });
+
+    cfStage.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); cfGo(cfAt + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); cfGo(cfAt - 1); }
+    });
+
+    cfStage.addEventListener('pointerdown', function (e) {
+      cfDown = true; cfDrag = true; cfSuppress = false;
+      cfStartX = e.clientX; cfStartY = e.clientY;
+      cfArm();
+    });
+
+    function cfRelease(e) {
+      if (!cfDown) return;
+      cfDown = false; cfDrag = false;
+      var dx = e.clientX - cfStartX, dy = e.clientY - cfStartY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        cfSuppress = true;
+        cfGo(cfAt + (dx < 0 ? 1 : -1));
+      }
+      cfArm();
+    }
+    window.addEventListener('pointerup', cfRelease);
+    window.addEventListener('pointercancel', function () { cfDown = false; cfDrag = false; cfArm(); });
+
+    if (cfCanHover) {
+      cf.addEventListener('mouseenter', function () { cfHover = true; cfArm(); });
+      cf.addEventListener('mouseleave', function () { cfHover = false; cfArm(); });
+    }
+
+    document.addEventListener('visibilitychange', cfArm);
+    if (cfMq && cfMq.addEventListener) { cfMq.addEventListener('change', cfArm); }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        cfInView = entries[0].isIntersecting;
+        cfArm();
+      }, { threshold: 0.12 }).observe(cf);
+    }
+
+    cfPlace();
+    cfArm();
+  }
 
   viewer.addEventListener('click', function (e) {
     if (e.target === viewer) { close(); return; }
