@@ -491,6 +491,11 @@ h1 {
   will-change: transform;
 }
 
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .band:hover .band-track,
 .band:focus-within .band-track { animation-play-state: paused; }
 
